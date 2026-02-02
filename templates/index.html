@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic AI Orchestrator - MVP Prototype</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .stage-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .stage-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .system-panel {
+            border-left: 4px solid;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .channel-window {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .message-bubble {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            margin: 8px 0;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .incoming { background: #f0f2f5; align-self: flex-start; }
+        .outgoing { background: #007bff; color: white; align-self: flex-end; }
+        .progress-bar { 
+            height: 6px; 
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .animate-slide-in {
+            animation: slideInRight 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="mb-8 text-center">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-robot text-blue-500 mr-3"></i>
+                Agentic AI Orchestrator MVP
+            </h1>
+            <p class="text-gray-600">Simulating Agent C & Agent E workflows with integrated systems</p>
+            <div class="inline-flex items-center mt-4 px-4 py-2 bg-blue-50 rounded-full">
+                <div class="w-3 h-3 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+                <span class="text-sm font-medium text-gray-700">Live Simulation - Click stages to progress</span>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Left: Workflow Stages -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-sitemap text-blue-500 mr-3"></i>
+                        Candidate Journey Orchestration
+                    </h2>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mb-8">
+                        <div class="flex justify-between text-sm text-gray-600 mb-2">
+                            <span>Screening</span>
+                            <span>Scheduling</span>
+                            <span>Interview Prep</span>
+                            <span>Feedback</span>
+                            <span>Decision</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2.5">
+                            <div id="progress-bar" class="progress-bar bg-blue-600" style="width: 20%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Stages -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="stages-container">
+                        <!-- Stages will be loaded dynamically -->
+                    </div>
+
+                    <!-- Current State Display -->
+                    <div id="current-stage-display" class="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                        <h3 class="font-bold text-blue-800 mb-2 flex items-center">
+                            <i class="fas fa-info-circle mr-2"></i>
+                            Current Orchestrator State
+                        </h3>
+                        <div id="state-content" class="text-gray-700">
+                            Click a stage to begin simulation...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: System Integration Panel -->
+            <div>
+                <div class="bg-white rounded-xl shadow-lg p-6 h-full">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                        <i class="fas fa-exchange-alt text-green-500 mr-3"></i>
+                        System Integration Flows
+                    </h2>
+                    
+                    <!-- System Status -->
+                    <div class="mb-6">
+                        <h3 class="font-bold text-gray-700 mb-3">Connected Systems Status</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                    <span class="font-medium">SmartRecruiters (ATS)</span>
+                                </div>
+                                <span class="text-sm text-gray-500">Webhooks active</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                    <span class="font-medium">Google Calendar</span>
+                                </div>
+                                <span class="text-sm text-gray-500">Read-only access</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                                    <span class="font-medium">Slack Workspace</span>
+                                </div>
+                                <span class="text-sm text-gray-500">Bot active</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center">
+                                    <div class="w-3 h-3 bg-yellow-500 rounded-full mr-3"></div>
+                                    <span class="font-medium">WhatsApp Business</span>
+                                </div>
+                                <span class="text-sm text-gray-500">Sandbox mode</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Simulate ATS Webhook -->
+                    <div class="mt-6">
+                        <h3 class="font-bold text-gray-700 mb-3">Simulate ATS Webhook</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="simulateATSWebhook('screening_passed')" 
+                                    class="px-3 py-2 bg-green-100 text-green-800 rounded hover:bg-green-200 text-sm transition">
+                                <i class="fas fa-check-circle mr-1"></i>
+                                Screening Passed
+                            </button>
+                            <button onclick="simulateATSWebhook('interview_scheduled')" 
+                                    class="px-3 py-2 bg-purple-100 text-purple-800 rounded hover:bg-purple-200 text-sm transition">
+                                <i class="fas fa-calendar-check mr-1"></i>
+                                Interview Scheduled
+                            </button>
+                            <button onclick="simulateATSWebhook('application_created')" 
+                                    class="px-3 py-2 bg-blue-100 text-blue-800 rounded hover:bg-blue-200 text-sm transition">
+                                <i class="fas fa-user-plus mr-1"></i>
+                                New Application
+                            </button>
+                            <button onclick="simulateATSWebhook('feedback_submitted')" 
+                                    class="px-3 py-2 bg-teal-100 text-teal-800 rounded hover:bg-teal-200 text-sm transition">
+                                <i class="fas fa-comment-alt mr-1"></i>
+                                Feedback Submitted
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Event Log -->
+                    <div class="mt-6">
+                        <h3 class="font-bold text-gray-700 mb-3">Event Log</h3>
+                        <div id="event-log" class="space-y-2 max-h-80 overflow-y-auto p-2 bg-gray-50 rounded-lg">
+                            <!-- Events will be loaded here -->
+                            <div class="text-gray-500 text-sm italic">Loading events...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Communication Channels Simulation -->
+        <div class="mb-8">
+            <h2 class="text-2xl font-bold text-gray-800 mb-6 flex items-center">
+                <i class="fas fa-comments text-purple-500 mr-3"></i>
+                Multi-Channel Communication Simulation
+            </h2>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- WhatsApp -->
+                <div class="channel-window">
+                    <div class="bg-green-500 text-white p-4 flex items-center">
+                        <i class="fab fa-whatsapp text-2xl mr-3"></i>
+                        <div>
+                            <h3 class="font-bold">WhatsApp Business</h3>
+                            <p class="text-green-100 text-sm">Candidate Communication</p>
+                        </div>
+                    </div>
+                    <div class="p-4 h-96 overflow-y-auto" id="whatsapp-sim">
+                        <div class="text-center text-gray-500 py-8">
+                            <i class="fas fa-phone-alt text-3xl mb-3 opacity-50"></i>
+                            <p>Candidate messages will appear here</p>
+                            <p class="text-sm mt-2">Click "Send to Candidate" stage</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slack -->
+                <div class="channel-window">
+                    <div class="bg-purple-500 text-white p-4 flex items-center">
+                        <i class="fab fa-slack text-2xl mr-3"></i>
+                        <div>
+                            <h3 class="font-bold">Slack Workspace</h3>
+                            <p class="text-purple-100 text-sm">Internal Team Coordination</p>
+                        </div>
+                    </div>
+                    <div class="p-4 h-96 overflow-y-auto" id="slack-sim">
+                        <div class="text-center text-gray-500 py-8">
+                            <i class="fas fa-comment-dots text-3xl mb-3 opacity-50"></i>
+                            <p>Team messages will appear here</p>
+                            <p class="text-sm mt-2">Click "Notify Recruiter" stage</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div class="channel-window">
+                    <div class="bg-red-500 text-white p-4 flex items-center">
+                        <i class="fas fa-envelope text-2xl mr-3"></i>
+                        <div>
+                            <h3 class="font-bold">Email</h3>
+                            <p class="text-red-100 text-sm">Formal Communications</p>
+                        </div>
+                    </div>
+                    <div class="p-4 h-96 overflow-y-auto" id="email-sim">
+                        <div class="text-center text-gray-500 py-8">
+                            <i class="fas fa-mail-bulk text-3xl mb-3 opacity-50"></i>
+                            <p>Email content will appear here</p>
+                            <p class="text-sm mt-2">Click "Send Interview Kit" stage</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Agent Intelligence Display -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Agent E -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                        <i class="fas fa-calendar-alt text-blue-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Agent E</h3>
+                        <p class="text-gray-600">Scheduling Orchestration Intelligence</p>
+                    </div>
+                </div>
+                <div id="agent-e-display" class="text-gray-700">
+                    <p class="mb-4">Agent E intelligently orchestrates scheduling across:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Candidate availability inference</li>
+                        <li>Interviewer calendar patterns</li>
+                        <li>Timezone optimization</li>
+                        <li>SLA-driven urgency scoring</li>
+                        <li>Conflict resolution with trade-offs</li>
+                    </ul>
+                    <div class="mt-6 p-4 bg-blue-50 rounded-lg hidden" id="agent-e-details">
+                        <!-- Dynamic content will appear here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent C -->
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center mb-6">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                        <i class="fas fa-user-tie text-green-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">Agent C</h3>
+                        <p class="text-gray-600">Hiring Manager Enablement & Behavioral Nudging</p>
+                    </div>
+                </div>
+                <div id="agent-c-display" class="text-gray-700">
+                    <p class="mb-4">Agent C provides politically sensitive HM enablement:</p>
+                    <ul class="list-disc pl-5 space-y-1">
+                        <li>Interview rustiness detection</li>
+                        <li>Contextual refreshers based on role</li>
+                        <li>Culturally adapted communication</li>
+                        <li>Behavioral pattern escalation</li>
+                        <li>Positive reinforcement for compliance</li>
+                    </ul>
+                    <div class="mt-6 p-4 bg-green-50 rounded-lg hidden" id="agent-c-details">
+                        <!-- Dynamic content will appear here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions -->
+        <div class="bg-yellow-50 border border-yellow-200 rounded-xl p-6">
+            <h3 class="font-bold text-yellow-800 mb-3 flex items-center">
+                <i class="fas fa-info-circle mr-2"></i>
+                Prototype Instructions
+            </h3>
+            <ul class="text-yellow-700 space-y-2">
+                <li><i class="fas fa-mouse-pointer mr-2"></i> Click on workflow stages to simulate the hiring journey</li>
+                <li><i class="fas fa-arrow-right mr-2"></i> Each stage triggers agent intelligence and system integrations</li>
+                <li><i class="fas fa-eye mr-2"></i> Watch how messages flow through different channels</li>
+                <li><i class="fas fa-brain mr-2"></i> Observe Agent C and Agent E intelligence in action</li>
+                <li><i class="fas fa-sync-alt mr-2"></i> Use "Simulate ATS Webhook" buttons to trigger events</li>
+                <li><i class="fas fa-redo mr-2"></i> Refresh page to restart simulation</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        // Define workflow stages
+        const workflowStages = [
+            {
+                id: "candidate_screening",
+                title: "Candidate Screening",
+                description: "SmartRecruiters webhook triggers Agent E",
+                icon: "fas fa-filter",
+                color: "blue",
+                progress: 10
+            },
+            {
+                id: "agent_e_availability",
+                title: "Agent E: Availability Inference",
+                description: "Analyze calendars & patterns across timezones",
+                icon: "fas fa-calendar-check",
+                color: "blue",
+                progress: 20
+            },
+            {
+                id: "agent_e_scoring",
+                title: "Agent E: Conflict Resolution & Scoring",
+                description: "Intelligent slot scoring with trade-off reasoning",
+                icon: "fas fa-star",
+                color: "blue",
+                progress: 30
+            },
+            {
+                id: "whatsapp_candidate",
+                title: "Send to Candidate (WhatsApp)",
+                description: "Personalized time slot options with best match",
+                icon: "fab fa-whatsapp",
+                color: "green",
+                progress: 40
+            },
+            {
+                id: "candidate_response",
+                title: "Candidate Response",
+                description: "Candidate selects preferred slot (16min response)",
+                icon: "fas fa-reply",
+                color: "green",
+                progress: 50
+            },
+            {
+                id: "agent_c_detection",
+                title: "Agent C: Rustiness Detection",
+                description: "Analyze HM interview history & gaps",
+                icon: "fas fa-chart-line",
+                color: "green",
+                progress: 55
+            },
+            {
+                id: "email_hm_kit",
+                title: "Send Interview Kit (Email)",
+                description: "48h before interview with role-specific content",
+                icon: "fas fa-envelope",
+                color: "red",
+                progress: 60
+            },
+            {
+                id: "slack_hm_nudge",
+                title: "Pre-Interview Nudge (Slack)",
+                description: "24h reminder with interactive checklist",
+                icon: "fab fa-slack",
+                color: "purple",
+                progress: 70
+            },
+            {
+                id: "slack_recruiter",
+                title: "Notify Recruiter (Slack)",
+                description: "Scheduling success with intelligence insights",
+                icon: "fas fa-bell",
+                color: "purple",
+                progress: 80
+            },
+            {
+                id: "agent_c_feedback",
+                title: "Agent C: Feedback Nudging",
+                description: "Post-interview feedback reminders & escalation",
+                icon: "fas fa-comment-medical",
+                color: "green",
+                progress: 90
+            },
+            {
+                id: "complete",
+                title: "Journey Complete",
+                description: "Candidate scheduled, HM enabled, recruiter informed",
+                icon: "fas fa-flag-checkered",
+                color: "indigo",
+                progress: 100
+            }
+        ];
+
+        // Initialize stages
+        document.addEventListener('DOMContentLoaded', function() {
+            const stagesContainer = document.getElementById('stages-container');
+            
+            workflowStages.forEach(stage => {
+                const stageCard = document.createElement('div');
+                stageCard.className = `stage-card bg-white p-4 rounded-lg border-l-4 border-${stage.color}-500 shadow-md`;
+                stageCard.innerHTML = `
+                    <div class="flex items-start">
+                        <div class="w-10 h-10 rounded-full bg-${stage.color}-100 flex items-center justify-center mr-3">
+                            <i class="${stage.icon} text-${stage.color}-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-gray-800">${stage.title}</h4>
+                            <p class="text-sm text-gray-600 mt-1">${stage.description}</p>
+                            <div class="mt-3">
+                                <span class="inline-block px-3 py-1 text-xs font-medium bg-${stage.color}-100 text-${stage.color}-800 rounded-full">
+                                    Click to simulate
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                stageCard.addEventListener('click', () => triggerStage(stage));
+                stagesContainer.appendChild(stageCard);
+            });
+            
+            // Load initial events
+            updateEventLog();
+        });
+
+        // Trigger stage simulation
+        async function triggerStage(stage) {
+            // Update progress bar
+            document.getElementById('progress-bar').style.width = `${stage.progress}%`;
+            
+            // Update current state display
+            document.getElementById('state-content').innerHTML = `
+                <div class="flex items-center mb-2">
+                    <div class="w-8 h-8 rounded-full bg-${stage.color}-100 flex items-center justify-center mr-2">
+                        <i class="${stage.icon} text-${stage.color}-600 text-sm"></i>
+                    </div>
+                    <span class="font-bold text-lg">${stage.title}</span>
+                </div>
+                <p class="mb-3">${stage.description}</p>
+                <div class="text-sm text-gray-600">
+                    <i class="fas fa-clock mr-1"></i>
+                    Triggered at ${new Date().toLocaleTimeString()}
+                </div>
+            `;
+            
+            // Trigger backend API
+            const response = await fetch(`/api/trigger-stage/${stage.id}`);
+            const data = await response.json();
+            
+            // Update event log
+            updateEventLog();
+            
+            // Show appropriate content based on stage
+            switch(stage.id) {
+                case 'agent_e_availability':
+                case 'agent_e_scoring':
+                    showAgentEIntelligence();
+                    break;
+                case 'whatsapp_candidate':
+                case 'candidate_response':
+                    showWhatsAppSimulation();
+                    break;
+                case 'agent_c_detection':
+                case 'agent_c_feedback':
+                    showAgentCIntelligence();
+                    break;
+                case 'email_hm_kit':
+                    showEmailSimulation('hiring_manager');
+                    break;
+                case 'slack_hm_nudge':
+                case 'slack_recruiter':
+                    showSlackSimulation(stage.id === 'slack_hm_nudge' ? 'hiring_manager' : 'recruiter');
+                    break;
+                case 'complete':
+                    showCompletion();
+                    break;
+            }
+        }
+
+        // Show Agent E intelligence
+        async function showAgentEIntelligence() {
+            const response = await fetch('/api/agent-e/scheduling');
+            const data = await response.json();
+            
+            const detailsDiv = document.getElementById('agent-e-details');
+            detailsDiv.classList.remove('hidden');
+            detailsDiv.innerHTML = `
+                <h4 class="font-bold text-blue-800 mb-3">🎯 ${data.agent}</h4>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium">Candidate:</span>
+                        <span class="font-bold">${data.candidate}</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium">Urgency:</span>
+                        <span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full">${data.urgency}</span>
+                    </div>
+                </div>
+                
+                <h5 class="font-bold text-gray-700 mb-2">Recommended Slot:</h5>
+                <div class="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                    <div class="font-bold text-blue-800">${data.recommendation.display}</div>
+                    <div class="text-sm text-gray-600 mt-1">Score: ${data.recommendation.score}/2.0</div>
+                    <div class="text-sm text-gray-600">Candidate confidence: ${data.recommendation.candidate_confidence}%</div>
+                    <div class="text-sm text-gray-600 mt-2">${data.recommendation.reasoning}</div>
+                </div>
+                
+                <h5 class="font-bold text-gray-700 mb-2">Timezone Alignment:</h5>
+                <div class="flex justify-between text-sm">
+                    <div class="text-center">
+                        <div class="font-bold">IST</div>
+                        <div>${data.timezone_calculation.ist}</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="font-bold">SGT</div>
+                        <div>${data.timezone_calculation.sgt}</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="font-bold">WIB</div>
+                        <div>${data.timezone_calculation.wib}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Show Agent C intelligence
+        async function showAgentCIntelligence() {
+            const response = await fetch('/api/agent-c/enablement');
+            const data = await response.json();
+            
+            const detailsDiv = document.getElementById('agent-c-details');
+            detailsDiv.classList.remove('hidden');
+            detailsDiv.innerHTML = `
+                <h4 class="font-bold text-green-800 mb-3">👤 ${data.agent}</h4>
+                <div class="mb-4">
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium">Hiring Manager:</span>
+                        <span class="font-bold">${data.hiring_manager}</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span class="font-medium">Cultural Context:</span>
+                        <span class="text-sm">${data.cultural_context}</span>
+                    </div>
+                </div>
+                
+                <h5 class="font-bold text-gray-700 mb-2">Rustiness Analysis:</h5>
+                <div class="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                    <div class="flex justify-between mb-2">
+                        <span>Last interview:</span>
+                        <span class="font-medium">${data.analysis.last_interview} (${data.analysis.gap_months} months ago)</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span>Interview frequency:</span>
+                        <span class="font-medium">${data.analysis.interview_frequency}</span>
+                    </div>
+                    <div class="flex justify-between mb-2">
+                        <span>Avg feedback delay:</span>
+                        <span class="font-medium">${data.analysis.feedback_delay}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span>Rustiness score:</span>
+                        <span class="px-2 py-1 bg-red-100 text-red-800 text-xs rounded-full font-bold">${data.analysis.rustiness_score}/10</span>
+                    </div>
+                </div>
+                
+                <h5 class="font-bold text-gray-700 mb-2">Scheduled Nudges:</h5>
+                <div class="space-y-2">
+                    ${data.nudges_scheduled.map(nudge => `
+                        <div class="flex justify-between text-sm p-2 bg-gray-50 rounded">
+                            <span>${nudge.time}</span>
+                            <span class="font-medium">${nudge.type}</span>
+                            <span class="text-gray-500">${nudge.channel}</span>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Show WhatsApp simulation
+        async function showWhatsAppSimulation() {
+            const response = await fetch('/api/simulate-message/whatsapp/candidate');
+            const data = await response.json();
+            
+            const whatsappDiv = document.getElementById('whatsapp-sim');
+            whatsappDiv.innerHTML = `
+                <div class="mb-4">
+                    <div class="text-xs text-gray-500 mb-1">${data.message.timestamp}</div>
+                    <div class="message-bubble incoming">
+                        <div class="font-bold text-sm mb-1">${data.message.from}</div>
+                        <div class="whitespace-pre-line">${data.message.message}</div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end">
+                    <div class="text-xs text-gray-500 mb-1">${new Date().toLocaleTimeString()}</div>
+                </div>
+                <div class="message-bubble outgoing">
+                    ${data.message.response}
+                </div>
+                
+                <div class="text-center mt-6">
+                    <div class="inline-flex items-center px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">
+                        <i class="fas fa-check-circle mr-2"></i>
+                        Response time: ${data.message.response_time}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Show Slack simulation
+        async function showSlackSimulation(recipient) {
+            const response = await fetch(`/api/simulate-message/slack/${recipient}`);
+            const data = await response.json();
+            
+            const slackDiv = document.getElementById('slack-sim');
+            const message = data.message;
+            
+            slackDiv.innerHTML = `
+                <div class="mb-6">
+                    <div class="text-xs text-gray-500 mb-1">${message.channel} • ${message.timestamp}</div>
+                    <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+                        <div class="font-mono whitespace-pre-line">${message.message}</div>
+                    </div>
+                </div>
+                
+                ${recipient === 'hiring_manager' ? `
+                <div class="mt-8 p-4 bg-purple-50 rounded-lg border border-purple-200">
+                    <h4 class="font-bold text-purple-800 mb-2">Interactive Buttons (Simulated)</h4>
+                    <div class="flex space-x-2">
+                        <button class="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600 transition">
+                            ✅ Yes, I'm all set
+                        </button>
+                        <button class="px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600 transition">
+                            📋 Not yet, but I will
+                        </button>
+                        <button class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition">
+                            ❓ I have questions
+                        </button>
+                    </div>
+                </div>
+                ` : ''}
+            `;
+        }
+
+        // Show Email simulation
+        async function showEmailSimulation(recipient) {
+            const response = await fetch(`/api/simulate-message/email/${recipient}`);
+            const data = await response.json();
+            const message = data.message;
+            
+            const emailDiv = document.getElementById('email-sim');
+            emailDiv.innerHTML = `
+                <div class="border-b border-gray-200 pb-4 mb-4">
+                    <h3 class="font-bold text-lg text-gray-800">${message.subject}</h3>
+                    <div class="text-sm text-gray-600 mt-1">
+                        <span class="font-medium">To:</span> ${message.to}
+                        <span class="mx-2">•</span>
+                        <span class="font-medium">Time:</span> ${message.timestamp}
+                    </div>
+                </div>
+                
+                <div class="whitespace-pre-line text-gray-700">${message.body}</div>
+                
+                <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+                    <h4 class="font-bold text-gray-700 mb-2">Attachments (Simulated):</h4>
+                    <div class="space-y-2">
+                        <div class="flex items-center p-2 bg-white rounded border">
+                            <i class="far fa-file-pdf text-red-500 text-xl mr-3"></i>
+                            <div>
+                                <div class="font-medium">Interview_Kit_Priya_Sharma.pdf</div>
+                                <div class="text-xs text-gray-500">1.2 MB • Contains: Resume, questions, rubric</div>
+                            </div>
+                        </div>
+                        <div class="flex items-center p-2 bg-white rounded border">
+                            <i class="far fa-file-word text-blue-500 text-xl mr-3"></i>
+                            <div>
+                                <div class="font-medium">Candidate_Screening_Notes.docx</div>
+                                <div class="text-xs text-gray-500">450 KB • Recruiter screening assessment</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Show completion state
+        function showCompletion() {
+            const agentEDiv = document.getElementById('agent-e-details');
+            const agentCDiv = document.getElementById('agent-c-details');
+            
+            agentEDiv.classList.add('hidden');
+            agentCDiv.classList.add('hidden');
+            
+            document.getElementById('state-content').innerHTML += `
+                <div class="mt-4 p-4 bg-gradient-to-r from-green-50 to-blue-50 rounded-lg border border-green-200">
+                    <div class="flex items-center">
+                        <i class="fas fa-check-circle text-3xl text-green-500 mr-4"></i>
+                        <div>
+                            <h4 class="font-bold text-green-800 text-lg">Journey Successfully Orchestrated!</h4>
+                            <p class="text-green-700">Agent E and Agent C have completed their coordination.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 mt-4">
+                        <div class="p-3 bg-white rounded-lg">
+                            <div class="text-sm text-gray-600">Time to schedule</div>
+                            <div class="text-xl font-bold text-blue-700">16 minutes</div>
+                        </div>
+                        <div class="p-3 bg-white rounded-lg">
+                            <div class="text-sm text-gray-600">SLA compliance</div>
+                            <div class="text-xl font-bold text-green-700">42h buffer</div>
+                        </div>
+                        <div class="p-3 bg-white rounded-lg">
+                            <div class="text-sm text-gray-600">HM rustiness addressed</div>
+                            <div class="text-xl font-bold text-purple-700">Score: 7.2 → 4.1</div>
+                        </div>
+                        <div class="p-3 bg-white rounded-lg">
+                            <div class="text-sm text-gray-600">Feedback submission</div>
+                            <div class="text-xl font-bold text-indigo-700">On track</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Update event log
+        async function updateEventLog() {
+            const response = await fetch('/api/events');
+            const data = await response.json();
+            
+            const eventLogDiv = document.getElementById('event-log');
+            
+            if (data.events.length === 0) {
+                eventLogDiv.innerHTML = '<div class="text-gray-500 text-sm italic">No events yet...</div>';
+                return;
+            }
+            
+            // Reverse to show newest first
+            const reversedEvents = [...data.events].reverse();
+            
+            eventLogDiv.innerHTML = reversedEvents.map(event => `
+                <div class="p-3 bg-white rounded border border-gray-200 mb-2 hover:bg-gray-50 transition">
+                    <div class="flex justify-between items-start">
+                        <div class="flex items-center">
+                            <div class="w-2 h-2 rounded-full ${event.source === 'SmartRecruiters' ? 'bg-blue-500' : event.source === 'Agentic Orchestrator' ? 'bg-green-500' : 'bg-gray-500'} mr-2"></div>
+                            <span class="font-medium text-sm">${event.source}</span>
+                            <span class="text-xs text-gray-500 ml-2">${new Date(event.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                        </div>
+                        <span class="px-2 py-1 ${getEventColor(event.event_type)} text-xs rounded font-medium">${formatEventType(event.event_type)}</span>
+                    </div>
+                    <div class="text-sm text-gray-700 mt-2">${event.message || 'Event processed'}</div>
+                    ${event.details ? `
+                    <div class="text-xs text-gray-500 mt-2 flex items-center">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        ${event.details.candidate ? `Candidate: ${event.details.candidate}` : ''}
+                        ${event.details.stage ? ` | Stage: ${event.details.stage}` : ''}
+                    </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        // Helper functions for event formatting
+        function getEventColor(eventType) {
+            const colorMap = {
+                'candidate_screening': 'bg-blue-100 text-blue-800',
+                'agent_e_availability': 'bg-indigo-100 text-indigo-800',
+                'agent_e_scoring': 'bg-purple-100 text-purple-800',
+                'whatsapp_candidate': 'bg-green-100 text-green-800',
+                'candidate_response': 'bg-teal-100 text-teal-800',
+                'agent_c_detection': 'bg-emerald-100 text-emerald-800',
+                'email_hm_kit': 'bg-red-100 text-red-800',
+                'slack_hm_nudge': 'bg-pink-100 text-pink-800',
+                'slack_recruiter': 'bg-purple-100 text-purple-800',
+                'agent_c_feedback': 'bg-amber-100 text-amber-800',
+                'complete': 'bg-indigo-100 text-indigo-800',
+                'application_created': 'bg-blue-100 text-blue-800',
+                'screening_passed': 'bg-green-100 text-green-800',
+                'interview_scheduled': 'bg-purple-100 text-purple-800',
+                'feedback_submitted': 'bg-teal-100 text-teal-800',
+                'initialization': 'bg-gray-100 text-gray-800'
+            };
+            return colorMap[eventType] || 'bg-gray-100 text-gray-800';
+        }
+
+        function formatEventType(eventType) {
+            const formatMap = {
+                'candidate_screening': 'Screening',
+                'agent_e_availability': 'Availability',
+                'agent_e_scoring': 'Scoring',
+                'whatsapp_candidate': 'WhatsApp',
+                'candidate_response': 'Response',
+                'agent_c_detection': 'HM Analysis',
+                'email_hm_kit': 'Email',
+                'slack_hm_nudge': 'Slack Nudge',
+                'slack_recruiter': 'Slack Alert',
+                'agent_c_feedback': 'Feedback',
+                'complete': 'Complete',
+                'application_created': 'ATS: App',
+                'screening_passed': 'ATS: Screen',
+                'interview_scheduled': 'ATS: Schedule',
+                'feedback_submitted': 'ATS: Feedback',
+                'initialization': 'System Start'
+            };
+            return formatMap[eventType] || eventType;
+        }
+
+        // Simulate ATS webhook
+        async function simulateATSWebhook(eventType) {
+            const eventData = {
+                "application_created": {
+                    event_type: "application_created",
+                    candidate_id: "CAND001",
+                    candidate_name: "Priya Sharma",
+                    role: "Senior Software Engineer",
+                    stage: "screening"
+                },
+                "screening_passed": {
+                    event_type: "screening_passed",
+                    candidate_id: "CAND001",
+                    candidate_name: "Priya Sharma",
+                    role: "Senior Software Engineer",
+                    stage: "interview_scheduling",
+                    screening_score: 8.5
+                },
+                "interview_scheduled": {
+                    event_type: "interview_scheduled",
+                    candidate_id: "CAND001",
+                    candidate_name: "Priya Sharma",
+                    interview_type: "Technical Round 1",
+                    interview_date: "2026-01-30T10:30:00",
+                    interviewers: ["Sarah Chen", "David Tan"]
+                },
+                "feedback_submitted": {
+                    event_type: "feedback_submitted",
+                    candidate_id: "CAND001",
+                    candidate_name: "Priya Sharma",
+                    hm_id: "HM001",
+                    hm_name: "Michael Tan",
+                    feedback_score: 4.5,
+                    recommendation: "Strong Hire"
+                }
+            };
+            
+            const response = await fetch('/api/smartrecruiters/event', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(eventData[eventType])
+            });
+            
+            const result = await response.json();
+            
+            // Show notification
+            showNotification(`ATS webhook simulated: ${eventType}`, 'blue');
+            
+            updateEventLog();
+        }
+
+        // Add notification function
+        function showNotification(message, color = 'blue') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 px-4 py-3 rounded-lg shadow-lg bg-${color}-100 border border-${color}-300 text-${color}-800 z-50 animate-slide-in`;
+            notification.innerHTML = `
+                <div class="flex items-center">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-${color}-600 hover:text-${color}-800">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto-remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Demo: Auto-trigger first stage after 3 seconds
+        setTimeout(() => {
+            document.querySelector('.stage-card').click();
+        }, 3000);
+    </script>
+</body>
+</html>
